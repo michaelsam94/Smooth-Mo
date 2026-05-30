@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
@@ -6,27 +8,38 @@ plugins {
   alias(libs.plugins.secrets)
 }
 
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.exists()) {
+  keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+
 android {
-  namespace = "com.example"
+  namespace = "com.michael.smoothmo"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.smoothmo.tkjxvp"
+    applicationId = "com.michael.smoothmo"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    versionCode = 3
+    versionName = "1.0.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
   signingConfigs {
     create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
-      storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+      val keystorePath = keystoreProperties.getProperty("storeFile")
+        ?: System.getenv("KEYSTORE_PATH")
+        ?: "${rootDir}/my-upload-key.jks"
+      storeFile = rootProject.file(keystorePath)
+      storePassword = keystoreProperties.getProperty("storePassword")
+        ?: System.getenv("STORE_PASSWORD")
+      keyAlias = keystoreProperties.getProperty("keyAlias")
+        ?: "upload"
+      keyPassword = keystoreProperties.getProperty("keyPassword")
+        ?: System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")
@@ -101,9 +114,11 @@ dependencies {
 
   // WorkManager, FFmpeg, and TensorFlow Lite
   implementation(libs.androidx.work.runtime.ktx)
+  implementation(libs.androidx.media3.exoplayer)
+  implementation(libs.androidx.media3.ui)
   // implementation(libs.ffmpeg.kit.full)
-  implementation(libs.tensorflow.lite)
-  implementation(libs.tensorflow.lite.gpu)
+  implementation(libs.litert)
+  implementation(libs.litert.gpu)
   // implementation(libs.tensorflow.lite.support)
   // implementation(libs.play.services.location)
   implementation(libs.retrofit)
